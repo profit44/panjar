@@ -1,0 +1,108 @@
+{
+  "network": "testnet",
+  "contractId": "CAA2IMCKXWFDVXPODHG7KYSTUBZEB6FYRFHSTISNZVDYMRL2UG37R2RM",
+  "ranAt": "2026-12-16T16:01:31.773Z",
+  "accounts": {
+    "maker": "GDE6G4ZVXBKHHMLXYSKZIP54GWCFLJY3NTALLVCKAPJTIW55DXWQYW5S",
+    "buyer": "GAEOKUX233VLDG7FDJMRLGMGACE3MAU5GYBLHHZ54WCJLNX73QB7HSEN",
+    "arbiter": "GBABQEXNU45ODW5FHH5FZ7NNKZ6LNEXVBXODSBUA4L5HC65XIPMT7WF6"
+  },
+  "orders": {
+    "happy": 0,
+    "late": 1,
+    "dispute": 2,
+    "ghost": 3
+  },
+  "steps": [
+    {
+      "label": "maker creates order",
+      "method": "create_order",
+      "hash": "75918a3f685a8f7fb726703e6a22ee71858d01d56536853560ed8baa5f8f0213"
+    },
+    {
+      "label": "buyer funds DP (3 XLM advance to maker)",
+      "method": "fund",
+      "hash": "31b4b8da41539670daa7597bb8e4705b46cd17bc51b9b27205253e9d1ccdff22"
+    },
+    {
+      "label": "maker marks ready with photo hash",
+      "method": "mark_ready",
+      "hash": "b70f870d215176b7711dd5f83b84f69fb196b9e3ba0cfee0d7ec4336e7d98443"
+    },
+    {
+      "label": "buyer pays balance into escrow",
+      "method": "pay_balance",
+      "hash": "d9cd5ebcc0c9630706137a5c711d67c55a4c416c9a41efceb559de4846dd8e28"
+    },
+    {
+      "label": "buyer confirms, escrow released",
+      "method": "confirm",
+      "hash": "9a6fd9b7cf37de00fff557975fec67ecbf7a723dc67accc50d7fe4393e5b16d0"
+    },
+    {
+      "label": "maker creates order (8s deadline)",
+      "method": "create_order",
+      "hash": "8d8147775cfbec9d0606dab7087db24dff47d3f5b7c0bfcc5c4ef30846ed4574"
+    },
+    {
+      "label": "buyer funds DP",
+      "method": "fund",
+      "hash": "eb18ba2d17c344d67719f6d09ce7a7b2d74c1b6992263dd8db2d1601af69c426"
+    },
+    {
+      "label": "buyer cancels late order",
+      "method": "cancel_late",
+      "hash": "a5f4993ae4cf61f0a6b4e8dce04aa65a5c45959d3ae20ef2da2b97e34c3e94d5"
+    },
+    {
+      "label": "maker creates order with arbiter",
+      "method": "create_order",
+      "hash": "ede891f5b1f47ad319a052e2e37550479966e5947d7edd3d2be757fa2849c342"
+    },
+    {
+      "label": "buyer funds DP",
+      "method": "fund",
+      "hash": "bb771b47ece405998c2da0c123530ba6c7dd9922395a827b4bb4eababebddafc"
+    },
+    {
+      "label": "maker marks ready",
+      "method": "mark_ready",
+      "hash": "3b69bdb04c0291d21617b4179da6eddf342d21bf422c12957ce1869a7d674d89"
+    },
+    {
+      "label": "buyer pays balance",
+      "method": "pay_balance",
+      "hash": "e533d3981cd6c6b774f1c5e5b340d00f3afde876c262d9f5083ee22643e95360"
+    },
+    {
+      "label": "buyer disputes (wrong wood colour)",
+      "method": "dispute",
+      "hash": "04021db24f33689646ddfb6509f503b768a7cfdf475d8e49849b37e3c728820d"
+    },
+    {
+      "label": "arbiter resolves 70% maker / 30% buyer",
+      "method": "resolve",
+      "hash": "5f06a76c93eeb2939b6b5c791bb9d7a30cce8a92e231d791802e029f2e996140"
+    },
+    {
+      "label": "maker creates order (8s review)",
+      "method": "create_order",
+      "hash": "47e5edbbedbc8ef920673cfa64ecaffd778383b30415cebe1649a4bd118cfee4"
+    },
+    {
+      "label": "buyer funds DP",
+      "method": "fund",
+      "hash": "4e1f7fe59e2cc1aaa03826e9d7ad3851648e912301b99589419ff225a4e77d08"
+    },
+    {
+      "label": "maker marks ready",
+      "method": "mark_ready",
+      "hash": "27b769570a9906c490a7043023ca9ed9b630ad6cfbac9ffd3dd9d2c2958233f7"
+    },
+    {
+      "label": "maker claims abandoned DP",
+      "method": "claim_abandoned",
+      "hash": "7a1df5b0c825d0fb7bcf6af5861ef268492752909ab171390e23f0a008bfc674"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Panjar — down-payment escrow for made-to-order work on Stellar</title>
+<meta name="description" content="Lock the down payment, release a material advance, enforce deadlines and build portable maker reputation. Live on Stellar testnet." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%AA%91%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Stellar Hacks: Full Orbit · live on testnet</p>
+    <h1>Panjar</h1>
+    <p class="lead">Down-payment escrow with on-chain reputation for <b>made-to-order work</b>:
+      furniture, tailoring, carpentry, printing, commissions. The deal that usually lives in a
+      chat ("DP 50%, done in 2 weeks") becomes a contract both sides can trust.</p>
+    <div class="facts" id="facts">
+      <span>Contract <a id="cid" target="_blank" rel="noopener"></a></span>
+      <span>Orders on-chain: <b id="count">…</b></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="how">
+    <div><h3>1 · Buyer locks the DP</h3><p>A pre-agreed share goes to the maker right away as a <b>material advance</b>. The rest waits in escrow.</p></div>
+    <div><h3>2 · Maker delivers on time</h3><p>Marking the piece ready (with a photo hash) before the deadline counts toward a public <b>on-time score</b>.</p></div>
+    <div><h3>3 · Nobody can ghost</h3><p>Late maker → buyer takes the escrow back. Silent buyer → maker keeps the DP or gets auto-paid after review.</p></div>
+    <div><h3>4 · Disputes have an exit</h3><p>An optional arbiter named in the order splits the escrow. Everything is enforced by the contract.</p></div>
+  </section>
+
+  <section class="card" id="demo">
+    <h2>Try it live (testnet, no wallet needed)</h2>
+    <p class="muted">This creates three throwaway testnet accounts in your browser (maker, buyer, arbiter),
+      funds them with the public friendbot and signs every step with them. Keys never leave this tab.
+      Test XLM has no value.</p>
+    <button id="btnAccounts">1. Create demo accounts</button>
+    <div id="accounts" class="accounts"></div>
+
+    <form id="orderForm" class="grid hidden">
+      <label>Item <input name="item" value="Teak dining table 180×90, 6 chairs" /></label>
+      <label>Total price (XLM) <input name="total" type="number" min="1" value="20" /></label>
+      <label>Down payment (XLM) <input name="dp" type="number" min="1" value="10" /></label>
+      <label>Material advance (% of DP) <input name="adv" type="number" min="0" max="100" value="30" /></label>
+      <label>Production deadline (seconds) <input name="prod" type="number" min="1" value="60" /></label>
+      <label>Review window (seconds) <input name="review" type="number" min="1" value="45" /></label>
+      <label class="check"><input name="arb" type="checkbox" checked /> Name the arbiter</label>
+      <button type="submit">2. Maker creates the order</button>
+    </form>
+
+    <div id="actions" class="actions hidden">
+      <h3>Order <span id="oid"></span> · <span id="ostatus" class="pill"></span></h3>
+      <div class="order" id="orderView"></div>
+      <div class="btns">
+        <button data-act="fund" data-role="buyer">Buyer: fund DP</button>
+        <button data-act="mark_ready" data-role="maker">Maker: mark ready</button>
+        <button data-act="pay_balance" data-role="buyer">Buyer: pay balance</button>
+        <button data-act="confirm" data-role="buyer">Buyer: confirm</button>
+        <button data-act="cancel_late" data-role="buyer">Buyer: cancel (maker late)</button>
+        <button data-act="claim_abandoned" data-role="maker">Maker: claim DP (buyer ghosted)</button>
+        <button data-act="release_after_review" data-role="maker">Anyone: release after review</button>
+        <button data-act="dispute" data-role="buyer">Buyer: dispute</button>
+        <button data-act="resolve" data-role="arbiter">Arbiter: split 70/30</button>
+        <button data-act="new" class="ghost">New order</button>
+      </div>
+      <p class="muted small">Buttons call the real contract. If a step is not allowed yet (for example cancelling
+        before the deadline) the contract rejects it and you will see the error. That is the point.</p>
+    </div>
+    <ol id="log" class="log"></ol>
+  </section>
+
+  <section class="card">
+    <h2>Look up reputation or an order</h2>
+    <div class="row">
+      <input id="addr" placeholder="Maker or buyer address (G…)" />
+      <button id="btnRep">Show reputation</button>
+    </div>
+    <div class="row">
+      <input id="lookupId" type="number" min="0" placeholder="Order id" />
+      <button id="btnOrder">Show order</button>
+    </div>
+    <pre id="lookup" class="out"></pre>
+  </section>
+
+  <footer class="muted small">
+    Open source: <a href="https://github.com/profit44/panjar" target="_blank" rel="noopener">github.com/profit44/panjar</a>
+    · Built by a custom furniture maker from Purwokerto, Indonesia · Testnet demo, not audited.
+  </footer>
+</main>
+
+<script src="./vendor/stellar-sdk.min.js"></script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "network": "testnet",
+  "contractId": "CAA2IMCKXWFDVXPODHG7KYSTUBZEB6FYRFHSTISNZVDYMRL2UG37R2RM",
+  "deployTx": "cdc7bc31835cbc348cdcbb1f8b1cd9704af811b2981ae4be083e0e1742deb4aa",
+  "wasmHash": "12691c82e118812ec774a6cf3538abedcd420323aea25645030ddcfbda8ba4dd",
+  "deployer": "GBBGLETTDYTPEBTO6XOB5T2NVHEAZ4A477JTXQAFGX3DRUR72D6VULX3",
+  "paymentToken": {
+    "name": "native XLM (Stellar Asset Contract)",
+    "contractId": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+  },
+  "sdk": {
+    "soroban-sdk": "30.0.0",
+    "stellar-cli": "30.0.1",
+    "@stellar/stellar-sdk": "17.4.0"
+  },
+  "deployedAt": "2026-12-16T16:05:00Z",
+  "uploadTx": "09c0f72a1d10c890aadeba509e1af5b1b146c7a2eed1c9a12149312c10f73fe5",
+  "previousDeployment": {
+    "contractId": "CAA5VA5FPVF273IMV65KPRRFV6MZFTJYGFA3H237YQKFYIU5AWPGTDXW",
+    "note": "first deploy of a pre-clippy build; superseded"
+  }
+}
