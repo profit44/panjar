@@ -6,6 +6,31 @@ Panjar (Indonesian for *down payment*) turns the most common deal in small-scale
 *"pay 50% DP, I'll finish it in two weeks, pay the rest when it's ready"* — into a Soroban contract
 that both sides can trust, and gives every maker an on-time record that follows them across apps.
 
+## Judge walkthrough (about 3 minutes)
+
+No wallet, no install, no account. Everything below talks to the deployed testnet contract.
+
+1. **Look without signing.** Open https://panjar.vercel.app and scroll to *On-chain order ledger*.
+   It lists the orders stored by the contract, newest first, read with simulation only.
+   Click an order id to see its full record (parties, amounts, deadline, spec and proof hashes).
+2. **Create demo accounts.** Click *1. Create demo accounts*. The browser generates three throwaway
+   testnet keypairs (maker, buyer, arbiter) and funds them with friendbot. Keys never leave the tab.
+3. **Pick a scenario preset** and click *2. Maker creates the order*:
+   - *Happy path*: Buyer: fund DP → Maker: mark ready → Buyer: pay balance → Buyer: confirm.
+   - *Late maker (20s deadline)*: fund the DP and do **not** mark ready. When the deadline passes,
+     *Buyer: cancel (maker late)* unlocks and the escrow goes back to the buyer.
+   - *Ghost buyer (20s review)*: fund → mark ready and do **not** pay the balance. When the review
+     window ends, *Maker: claim DP (buyer ghosted)* unlocks.
+   - *Dispute + arbiter*: fund → mark ready → pay balance → *Buyer: dispute* → *Arbiter: split 70/30*.
+
+   The highlighted button is the suggested next step. Steps the contract would reject right now are
+   greyed out; tick *Enable every button* to send one anyway and watch the contract reject it.
+   Every step links to its testnet transaction on stellar.expert.
+4. **Check reputation.** When an order closes, the maker's record and on-time score are shown in
+   *Look up reputation or an order* automatically. Paste any address to query another maker or buyer.
+5. **Or run it from a terminal:** `cd web && npm install && npm run demo` runs all four outcomes
+   against the deployed contract in about 1–2 minutes and prints an explorer link for each transaction.
+
 ## What it does
 
 Millions of workshops take custom orders: furniture, tailoring, carpentry, printing, signage,
@@ -53,6 +78,8 @@ Finished and verified on testnet:
 * Deployed to testnet; a scripted end-to-end run exercised all four outcomes (table below).
 * Static web app (`web/public`) that runs the whole flow in the browser with throwaway, friendbot-funded keys,
   plus reputation and order lookup. Tested headless in Chrome.
+* Judge helpers in the web app: a read-only on-chain order ledger, scenario presets, a suggested next step,
+  and greyed-out buttons for steps the contract would reject. 8 unit tests cover these helpers (`cd web && npm test`).
 
 Not done / honest limitations:
 
@@ -69,7 +96,7 @@ Requirements: Node.js 22.12+ (for the web demo/scripts); for the contract also R
 `wasm32v1-none` target and Stellar CLI 30.x.
 
 ### 1. Use the live demo
-Open https://panjar.vercel.app → *Create demo accounts* → *Maker creates the order* → click the role buttons.
+Open https://panjar.vercel.app and follow the [judge walkthrough](#judge-walkthrough-about-3-minutes).
 Each step links to its testnet transaction.
 
 ### 2. Run the end-to-end script against the deployed contract (one command)
@@ -93,8 +120,9 @@ cd web/public && python3 -m http.server 8787   # or: npx serve web/public
 ### 4. Build, test and deploy the contract yourself
 
 ```bash
+cd web && npm test                           # 8 unit tests for the web helpers
 rustup target add wasm32v1-none
-cargo test                                   # 11 unit tests
+cargo test                                   # 11 contract unit tests
 stellar contract build                       # -> target/wasm32v1-none/release/panjar.wasm
 stellar keys generate me --network testnet --fund
 stellar contract deploy --wasm target/wasm32v1-none/release/panjar.wasm --source me --network testnet
@@ -160,6 +188,7 @@ Full data: [`deployments/demo-run-2026-12-16.json`](deployments/demo-run-2026-12
 contracts/panjar/src/lib.rs   Soroban contract
 contracts/panjar/src/test.rs  unit tests
 web/public/                   static web app (index.html, app.js, lib/panjar-core.js, vendored stellar-sdk 17.4.0)
+web/test/                     unit tests for the web helpers (next-step guide, hex formatting, order view)
 web/demo.mjs                  end-to-end testnet script
 deployments/                  contract id, tx hashes
 docs/shots/                   screenshots from the headless browser test

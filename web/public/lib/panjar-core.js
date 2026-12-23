@@ -143,3 +143,123 @@ export function fmtXlm(stroops) {
   const frac = (v % XLM).toString().padStart(7, "0").replace(/0+$/, "");
   return whole.toString() + (frac ? "." + frac : "") + " XLM";
 }
+
+// ---------------------------------------------------------------- judge helpers
+// Pure functions shared by the web app and the Node tests (web/test/core.test.mjs).
+
+/** Hex string for a BytesN value, whatever shape the SDK returns it in. */
+export function toHex(v) {
+  if (v === null || v === undefined) return null;
+  let bytes = null;
+  if (typeof v === "string") return v.startsWith("0x") ? v : "0x" + v;
+  if (v instanceof Uint8Array || Array.isArray(v)) bytes = Array.from(v);
+  else if (typeof v === "object") {
+    if (v.data && (Array.isArray(v.data) || v.data instanceof Uint8Array)) bytes = Array.from(v.data);
+    else {
+      const keys = Object.keys(v).filter((k) => /^\d+$/.test(k)).map(Number).sort((a, b) => a - b);
+      if (keys.length) bytes = keys.map((k) => v[k]);
+    }
+  }
+  if (!bytes) return String(v);
+  return "0x" + bytes.map((b) => Number(b).toString(16).padStart(2, "0")).join("");
+}
+
+const STATUS_INDEX = Object.fromEntries(STATUS.map((s, i) => [s, i]));
+
+/** Status as a number whether the SDK returned the enum index or its name. */
+export function statusIndex(s) {
+  if (typeof s === "number") return s;
+  if (typeof s === "bigint") return Number(s);
+  if (Array.isArray(s)) return statusIndex(s[0]);
+  if (s && typeof s === "object") return statusIndex(s.tag ?? s.name ?? Object.keys(s)[0]);
+  return STATUS_INDEX[String(s)] ?? -1;
+}
+
+export function statusName(s) {
+  return STATUS[statusIndex(s)] ?? String(s);
+}
+
+/**
+ * Which actions the contract would accept right now, mirroring the checks in lib.rs.
+ * Returns { allowed: {act: true|false}, next: act|null, hint: string }.
+ * The contract remains the source of truth; this only guides the UI.
+ */
+export function actionGuide(o, nowSecs) {
+  const st = statusIndex(o.status);
+  const now = Number(nowSecs);
+  const deadline = Number(o.deadline);
+  const readyAt = Number(o.ready_at);
+  const reviewEnd = readyAt ? readyAt + Number(o.terms.review_secs) : 0;
+  const paid = !!o.balance_paid;
+  const arbiter = !!o.terms.arbiter;
+  const a = {
+    fund: st === 0,
+    mark_ready: st === 1,
+    pay_balance: (st === 1 || st === 2) && !paid,
+    confirm: st === 2 && paid,
+    cancel_late: st === 1 && now > deadline,
+    claim_abandoned: st === 2 && !paid && now > reviewEnd,
+    release_after_review: st === 2 && paid && now > reviewEnd,
+    dispute: st === 2 && arbiter && now <= reviewEnd,
+    resolve: st === 7,
+  };
+  let next = null;
+  let hint = "";
+  if (st === 0) {
+    next = "fund";
+    hint = "Next: the buyer locks the down payment. The material advance goes to the maker immediately.";
+  } else if (st === 1) {
+    if (now > deadline) {
+      next = "cancel_late";
+      hint = "The production deadline has passed and the piece is not ready: the buyer can cancel and take the escrow back. The maker may still deliver late.";
+    } else {
+      next = "mark_ready";
+      hint = "Next: the maker marks the piece ready (with a photo hash). To see the late-maker exit, wait until the deadline passes, then the buyer can cancel.";
+    }
+  } else if (st === 2) {
+    const left = Math.max(0, reviewEnd - now);
+    if (!paid) {
+      if (now > reviewEnd) {
+        next = "claim_abandoned";
+        hint = "The buyer never paid the balance within the review window: the maker can claim the escrowed down payment.";
+      } else {
+        next = "pay_balance";
+        hint = "Next: the buyer pays the balance. To see the ghost-buyer exit, do not pay and wait " + left + "s for the review window to end; then the maker can claim the DP.";
+      }
+    } else if (now > reviewEnd) {
+      next = "release_after_review";
+      hint = "The buyer paid but never confirmed: anyone can now release the escrow to the maker.";
+    } else {
+      next = "confirm";
+      hint = "Next: the buyer confirms and the maker is paid in full." +
+        (arbiter ? " Or the buyer disputes and the arbiter splits the escrow." : "");
+    }
+  } else if (st === 7) {
+    next = "resolve";
+    hint = "Next: the arbiter splits the escrow (this demo uses 70% maker / 30% buyer).";
+  } else {
+    hint = "This order is closed (" + statusName(st) + "). Reputation counters are updated. Start a new order to try another outcome.";
+  }
+  return { allowed: a, next, hint };
+}
+
+/** Readable multi-line view of an order for the lookup box. */
+export function describeOrder(o) {
+  const t = o.terms;
+  const ts = (x) => (Number(x) ? new Date(Number(x) * 1000).toISOString().replace(".000Z", "Z") : "—");
+  const lines = [
+    "Order #" + o.id + " · " + statusName(o.status),
+    "Maker:   " + o.maker,
+    "Buyer:   " + t.buyer,
+    "Arbiter: " + (t.arbiter || "none"),
+    "Token:   " + t.token,
+    "Total " + fmtXlm(t.total) + " · DP " + fmtXlm(t.dp) + " · material advance " + (t.advance_bps / 100) + "% of DP",
+    "In escrow " + fmtXlm(o.escrow) + " · paid to maker " + fmtXlm(o.paid_to_maker) + " · balance paid: " + (o.balance_paid ? "yes" : "no"),
+    "Production window " + t.production_secs + "s · review window " + t.review_secs + "s",
+    "Created " + ts(o.created_at) + " · funded " + ts(o.funded_at) + " · deadline " + ts(o.deadline) + " · ready " + ts(o.ready_at),
+    "Delivered on time: " + (Number(o.ready_at) ? (o.on_time ? "yes" : "no (late)") : "—"),
+    "Spec hash:  " + (toHex(t.spec_hash) || "—"),
+    "Proof hash: " + (toHex(o.proof_hash) || "—"),
+  ];
+  return lines.join("\n");
+}

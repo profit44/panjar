@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Panjar — down-payment escrow for made-to-order work on Stellar</title>
 <meta name="description" content="Lock the down payment, release a material advance, enforce deadlines and build portable maker reputation. Live on Stellar testnet." />
+<meta property="og:title" content="Panjar — down-payment escrow for made-to-order work on Stellar" />
+<meta property="og:description" content="Lock the down payment, release a material advance, enforce deadlines and build portable maker reputation. Live on Stellar testnet." />
+<meta property="og:url" content="https://panjar.vercel.app" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%AA%91%3C/text%3E%3C/svg%3E" />
 <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -19,6 +22,8 @@
     <div class="facts" id="facts">
       <span>Contract <a id="cid" target="_blank" rel="noopener"></a></span>
       <span>Orders on-chain: <b id="count">…</b></span>
+      <span><a href="https://github.com/profit44/panjar" target="_blank" rel="noopener">Source on GitHub</a></span>
+      <span><a href="https://github.com/profit44/panjar#judge-walkthrough-about-3-minutes" target="_blank" rel="noopener">Judge walkthrough</a></span>
     </div>
   </div>
 </header>
@@ -31,6 +36,17 @@
     <div><h3>4 · Disputes have an exit</h3><p>An optional arbiter named in the order splits the escrow. Everything is enforced by the contract.</p></div>
   </section>
 
+  <section class="card judge" id="judges">
+    <h2>For judges: 3 minutes, no wallet, no install</h2>
+    <ol class="steps">
+      <li><b>Look first (read-only).</b> The <a href="#ledger">on-chain order ledger</a> below lists every order this contract has stored on Stellar testnet, read straight from the chain. No wallet or account needed.</li>
+      <li><b>Try it.</b> Click <i>Create demo accounts</i>. Your browser makes three throwaway testnet accounts and funds them with friendbot.</li>
+      <li><b>Pick an outcome.</b> Choose a scenario preset, let the maker create the order, then follow the highlighted <span class="swatch"></span> button. Every step is a real testnet transaction with an explorer link.</li>
+      <li><b>Check reputation.</b> After an order closes, look up the maker's on-time score under <a href="#lookup-card">reputation</a>.</li>
+    </ol>
+    <p class="muted small">Prefer the terminal? <code>cd web &amp;&amp; npm install &amp;&amp; npm run demo</code> runs all four outcomes against the deployed contract in about 1–2 minutes.</p>
+  </section>
+
   <section class="card" id="demo">
     <h2>Try it live (testnet, no wallet needed)</h2>
     <p class="muted">This creates three throwaway testnet accounts in your browser (maker, buyer, arbiter),
@@ -39,11 +55,20 @@
     <button id="btnAccounts">1. Create demo accounts</button>
     <div id="accounts" class="accounts"></div>
 
+    <div id="scenarios" class="scenarios hidden">
+      <span class="muted small">Scenario preset:</span>
+      <button type="button" class="chip" data-scn="happy">Happy path</button>
+      <button type="button" class="chip" data-scn="late">Late maker (20s deadline)</button>
+      <button type="button" class="chip" data-scn="ghost">Ghost buyer (20s review)</button>
+      <button type="button" class="chip" data-scn="dispute">Dispute + arbiter</button>
+      <p id="scnNote" class="muted small"></p>
+    </div>
+
     <form id="orderForm" class="grid hidden">
       <label>Item <input name="item" value="Teak dining table 180×90, 6 chairs" /></label>
-      <label>Total price (XLM) <input name="total" type="number" min="1" value="20" /></label>
-      <label>Down payment (XLM) <input name="dp" type="number" min="1" value="10" /></label>
-      <label>Material advance (% of DP) <input name="adv" type="number" min="0" max="100" value="30" /></label>
+      <label>Total price (XLM) <input name="total" type="number" min="1" step="any" value="20" /></label>
+      <label>Down payment (XLM) <input name="dp" type="number" min="0.0000001" step="any" value="10" /></label>
+      <label>Material advance (% of DP) <input name="adv" type="number" min="0" max="100" step="any" value="30" /></label>
       <label>Production deadline (seconds) <input name="prod" type="number" min="1" value="60" /></label>
       <label>Review window (seconds) <input name="review" type="number" min="1" value="45" /></label>
       <label class="check"><input name="arb" type="checkbox" checked /> Name the arbiter</label>
@@ -53,6 +78,7 @@
     <div id="actions" class="actions hidden">
       <h3>Order <span id="oid"></span> · <span id="ostatus" class="pill"></span></h3>
       <div class="order" id="orderView"></div>
+      <p id="hint" class="hint" role="status"></p>
       <div class="btns">
         <button data-act="fund" data-role="buyer">Buyer: fund DP</button>
         <button data-act="mark_ready" data-role="maker">Maker: mark ready</button>
@@ -65,20 +91,36 @@
         <button data-act="resolve" data-role="arbiter">Arbiter: split 70/30</button>
         <button data-act="new" class="ghost">New order</button>
       </div>
-      <p class="muted small">Buttons call the real contract. If a step is not allowed yet (for example cancelling
-        before the deadline) the contract rejects it and you will see the error. That is the point.</p>
+      <label class="check small muted"><input type="checkbox" id="showAll" /> Enable every button (to watch the contract reject steps that are not allowed)</label>
+      <p class="muted small">Buttons call the real contract. Buttons the contract would reject right now are greyed out;
+        tick the box above to try them anyway and see the contract's error. Greyed-out timing buttons
+        (cancel when late, claim when ghosted, release after review) unlock when their window passes.</p>
     </div>
-    <ol id="log" class="log"></ol>
+    <ol id="log" class="log" aria-live="polite"></ol>
   </section>
 
-  <section class="card">
+  <section class="card" id="ledger">
+    <h2>On-chain order ledger (read-only, live from testnet)</h2>
+    <p class="muted small">Every order stored by contract <a id="cid2" target="_blank" rel="noopener"></a>, newest first.
+      Read with simulation only: nothing is signed and no account is needed. Orders come from demo runs by
+      judges and by the end-to-end script; the accounts are throwaway testnet keys.</p>
+    <div class="tablewrap">
+      <table class="ledger">
+        <thead><tr><th>#</th><th>Status</th><th>Maker</th><th>Buyer</th><th>Total</th><th>DP</th><th>On time</th><th>Arbiter</th></tr></thead>
+        <tbody id="ledgerBody"><tr><td colspan="8" class="muted">Loading from Stellar testnet…</td></tr></tbody>
+      </table>
+    </div>
+    <button id="btnLedger" class="ghost small-btn">Refresh ledger</button>
+  </section>
+
+  <section class="card" id="lookup-card">
     <h2>Look up reputation or an order</h2>
     <div class="row">
-      <input id="addr" placeholder="Maker or buyer address (G…)" />
+      <input id="addr" placeholder="Maker or buyer address (G…)" aria-label="Maker or buyer address" />
       <button id="btnRep">Show reputation</button>
     </div>
     <div class="row">
-      <input id="lookupId" type="number" min="0" placeholder="Order id" />
+      <input id="lookupId" type="number" min="0" placeholder="Order id" aria-label="Order id" />
       <button id="btnOrder">Show order</button>
     </div>
     <pre id="lookup" class="out"></pre>

@@ -23,3 +23,22 @@ input{background:#0d1117;color:var(--fg);border:1px solid var(--line);border-rad
 .row{display:flex;gap:8px;margin:8px 0}.row input{flex:1}
 .out{background:#0d1117;border:1px solid var(--line);border-radius:8px;padding:12px;white-space:pre-wrap;min-height:40px;font-size:13px}
 footer{margin:30px 0 50px}
+.judge{border-color:#5a4520}.steps{margin:8px 0 10px;padding-left:20px}.steps li{margin:6px 0}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--acc);outline:2px solid #fff;vertical-align:-1px}
+code{background:#0d1117;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px}
+.scenarios{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.scenarios p{flex-basis:100%;margin:2px 0 0}
+button.chip{background:#21262d;color:var(--fg);border:1px solid var(--line);font-weight:500;padding:6px 11px;font-size:14px}
+button.chip.active{border-color:var(--acc);color:var(--acc)}
+.hint{background:#0d1117;border-left:3px solid var(--acc);border-radius:6px;padding:8px 12px;font-size:14px;margin:6px 0 12px}
+button.next{outline:2px solid #fff;outline-offset:2px}
+button.na{background:#21262d;color:var(--mut);cursor:not-allowed}button.na:disabled{opacity:.7}
+.check.small{margin-top:10px;font-size:13px}.check.small input{width:auto}
+.tablewrap{overflow-x:auto;margin:10px 0}
+.ledger{width:100%;border-collapse:collapse;font-size:13px}.ledger th,.ledger td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap}
+.ledger th{color:var(--mut);font-weight:500}
+button.linkish{background:none;color:var(--acc);padding:0;font-weight:600;text-decoration:underline}
+.small-btn{font-size:13px;padding:6px 10px}
+.st-Completed{border-color:var(--ok);color:var(--ok)}.st-CancelledLate,.st-Abandoned{border-color:var(--bad);color:#ff7b72}.st-Resolved,.st-Disputed{border-color:var(--acc);color:var(--acc)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (max-width:560px){h1{font-size:44px}.lead{font-size:17px}.card{padding:16px}.row{flex-wrap:wrap}.row button{width:100%}}
+.card{min-width:0;max-width:100%}.tablewrap{max-width:100%}main.wrap{overflow-x:clip}#cid2,.facts a{overflow-wrap:anywhere;word-break:break-all}
