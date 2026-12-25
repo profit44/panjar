@@ -6,9 +6,23 @@ Panjar (Indonesian for *down payment*) turns the most common deal in small-scale
 *"pay 50% DP, I'll finish it in two weeks, pay the rest when it's ready"* — into a Soroban contract
 that both sides can trust, and gives every maker an on-time record that follows them across apps.
 
-## Judge walkthrough (about 3 minutes)
+## Judge walkthrough (about 60 seconds for the one-click path)
 
 No wallet, no install, no account. Everything below talks to the deployed testnet contract.
+
+**Fastest path:** open https://panjar.vercel.app and press **▶ Happy path**. In about 30–60 seconds the browser
+creates three throwaway testnet accounts, locks the down payment (material advance paid to the maker),
+marks the piece ready, pays the balance, releases the escrow, and shows the maker's **on-time score**.
+The other three buttons do the same for *Late maker refund*, *Ghost buyer* and *Dispute + arbiter*.
+Every step links to its transaction on Stellar Expert.
+
+![Panjar landing page with the judge guide and the live testnet ledger](docs/shots/10-landing.png)
+
+![One-click happy path finished: order completed, each step linked to Stellar Expert](docs/shots/11-oneclick-happy.png)
+
+![Maker reputation after the one-click happy path: on-time score 100%](docs/shots/12-reputation.png)
+
+Step by step, if you want to drive each call yourself:
 
 1. **Look without signing.** Open https://panjar.vercel.app and scroll to *On-chain order ledger*.
    It lists the orders stored by the contract, newest first, read with simulation only.
@@ -79,7 +93,8 @@ Finished and verified on testnet:
 * Static web app (`web/public`) that runs the whole flow in the browser with throwaway, friendbot-funded keys,
   plus reputation and order lookup. Tested headless in Chrome.
 * Judge helpers in the web app: a read-only on-chain order ledger, scenario presets, a suggested next step,
-  and greyed-out buttons for steps the contract would reject. 8 unit tests cover these helpers (`cd web && npm test`).
+  greyed-out buttons for steps the contract would reject, and **one-click runs** of all four outcomes.
+  9 unit tests cover these helpers (`cd web && npm test`).
 
 Not done / honest limitations:
 
@@ -120,7 +135,7 @@ cd web/public && python3 -m http.server 8787   # or: npx serve web/public
 ### 4. Build, test and deploy the contract yourself
 
 ```bash
-cd web && npm test                           # 8 unit tests for the web helpers
+cd web && npm test                           # 9 unit tests for the web helpers
 rustup target add wasm32v1-none
 cargo test                                   # 11 contract unit tests
 stellar contract build                       # -> target/wasm32v1-none/release/panjar.wasm
@@ -128,6 +143,20 @@ stellar keys generate me --network testnet --fund
 stellar contract deploy --wasm target/wasm32v1-none/release/panjar.wasm --source me --network testnet
 ```
 Then put the new contract id in `web/public/lib/panjar-core.js` (`CONFIG.contractId`) or pass `PANJAR_CONTRACT_ID`.
+
+## Architecture
+
+```
+Browser (static app on Vercel)                 Stellar testnet
+  one-click runner / step buttons  --sign-->  Panjar contract  CAA2IMCK…R2RM
+  throwaway keys, friendbot-funded              |  escrow + material advance
+  read-only ledger (simulation only) <--------- |  deadlines, review windows, arbiter split
+                                                |  maker_stats / buyer_stats / maker_score
+Node script web/demo.mjs  ---------sign------>  same contract, all four outcomes
+```
+
+The web app and the terminal demo share `web/public/lib/panjar-core.js`. Nothing is custodial:
+every state change is a Soroban invocation signed by the maker, the buyer or the arbiter named in the order.
 
 ## Contract interface
 
@@ -182,6 +211,22 @@ End-to-end script run on 2026-12-16 (orders 0–3; maker `GDE6G4ZVXBKHHMLXYSKZIP
 
 Full data: [`deployments/demo-run-2026-12-16.json`](deployments/demo-run-2026-12-16.json), [`deployments/testnet.json`](deployments/testnet.json).
 
+
+### One-click runs from the web app (2026-12-26)
+
+Driven by the new one-click buttons in headless Chrome. All 23 transactions below were confirmed successful on Horizon testnet.
+Full data: [`deployments/oneclick-2026-12-26.json`](deployments/oneclick-2026-12-26.json).
+
+| Outcome | Order | Closing transaction |
+|---|---|---|
+| Happy path → Completed, maker on-time score 100% | #12 | [`confirm` 536b40373d…](https://stellar.expert/explorer/testnet/tx/536b40373d8a19b02dbfe4a6c6290dd224ed1f19be5066fa0717e13c5a45372b) |
+| Late maker → CancelledLate, escrow back to the buyer | #13 | [`cancel_late` 9c3ea56fa2…](https://stellar.expert/explorer/testnet/tx/9c3ea56fa2e2d592439afd62a7914273ca37f2111c7f9cd9f54c769c3e84d25b) |
+| Ghost buyer → Abandoned, maker keeps the DP | #14 | [`claim_abandoned` 170a597c6c…](https://stellar.expert/explorer/testnet/tx/170a597c6c2574b1e31eb14d1d2c21ba4a39e901d00a65f129d741fc62160f23) |
+| Dispute → Resolved, arbiter split 70/30 | #15 | [`resolve` 1faccff141…](https://stellar.expert/explorer/testnet/tx/1faccff141ad489873eedf399e73e9ce5bb7ebee7a47bc1f56fe500bbc910721) |
+| Happy path again (screenshots above) | #16 | [`confirm` 89779086f1…](https://stellar.expert/explorer/testnet/tx/89779086f106b1833d1b9963fe063c26966cbaaa2dad6d1ca11f2a3d6d7d3d3e) |
+
+![On-chain order ledger showing all four outcomes](docs/shots/13-ledger.png)
+
 ## Repository layout
 
 ```
@@ -191,7 +236,7 @@ web/public/                   static web app (index.html, app.js, lib/panjar-cor
 web/test/                     unit tests for the web helpers (next-step guide, hex formatting, order view)
 web/demo.mjs                  end-to-end testnet script
 deployments/                  contract id, tx hashes
-docs/shots/                   screenshots from the headless browser test
+docs/shots/                   screenshots from the headless browser test (10–14 are the 2026-12-26 one-click UI)
 ```
 
 ## License

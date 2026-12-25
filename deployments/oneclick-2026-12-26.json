@@ -1,0 +1,137 @@
+{
+  "network": "testnet",
+  "contractId": "CAA2IMCKXWFDVXPODHG7KYSTUBZEB6FYRFHSTISNZVDYMRL2UG37R2RM",
+  "note": "Recorded 2026-12-26 (WIB) by driving the one-click buttons in the web app with headless Chrome. Every hash below was confirmed successful on Horizon testnet.",
+  "runs": [
+    {
+      "outcome": "happy",
+      "order": 12,
+      "result": "Completed",
+      "makerOnTimeScore": "100.0%",
+      "txs": [
+        {
+          "step": "create_order",
+          "hash": "dbf719956bf6dbbd2013ae8348f5db51391c78ff70dd3ce2e6af823f8defb484"
+        },
+        {
+          "step": "fund",
+          "hash": "ae5973cd2313cdd90f9a4e4a3009feb3ba5c2adf60ae42c4c7c2e40396969371"
+        },
+        {
+          "step": "mark_ready",
+          "hash": "653447caf8818a070698bc388a02e94efc7f1c3e928c8dc249de781e8e81995f"
+        },
+        {
+          "step": "pay_balance",
+          "hash": "95866754f4c991fdef7bd7dfb778fccc4a6d0a6eea6d7c81b95b29ad6d1a879c"
+        },
+        {
+          "step": "confirm",
+          "hash": "536b40373d8a19b02dbfe4a6c6290dd224ed1f19be5066fa0717e13c5a45372b"
+        }
+      ]
+    },
+    {
+      "outcome": "late",
+      "order": 13,
+      "result": "CancelledLate",
+      "txs": [
+        {
+          "step": "create_order",
+          "hash": "5e626157a90cf566afcdf9e19185ebaf4586552b18a72a65657c2a47410e0050"
+        },
+        {
+          "step": "fund",
+          "hash": "a5bc43ab499dcef8457f4116be02d3ccf7005262ff909625b392d2886cb484d5"
+        },
+        {
+          "step": "cancel_late",
+          "hash": "9c3ea56fa2e2d592439afd62a7914273ca37f2111c7f9cd9f54c769c3e84d25b"
+        }
+      ]
+    },
+    {
+      "outcome": "ghost",
+      "order": 14,
+      "result": "Abandoned",
+      "txs": [
+        {
+          "step": "create_order",
+          "hash": "fea4f1db5ac23f963c11ce5589546e7850aa96bdb35ee936f3e97debbccdc815"
+        },
+        {
+          "step": "fund",
+          "hash": "7fad47a8fffcfb69fd33cdaba33c9ebd460d135974b5f51eec6debd6739e2ac4"
+        },
+        {
+          "step": "mark_ready",
+          "hash": "2546ee0e950cba48d64365360fdbb4b66af305e59dbc749bdd69161d4611a0b7"
+        },
+        {
+          "step": "claim_abandoned",
+          "hash": "170a597c6c2574b1e31eb14d1d2c21ba4a39e901d00a65f129d741fc62160f23"
+        }
+      ]
+    },
+    {
+      "outcome": "dispute",
+      "order": 15,
+      "result": "Resolved",
+      "txs": [
+        {
+          "step": "create_order",
+          "hash": "f1a30dc8d86a4e6b0e4a00238d29c9ff10a7bf1ec48575accb8a4e17ee50ef70"
+        },
+        {
+          "step": "fund",
+          "hash": "e0fbf7163a967d9fbb97b3e2d9968c4ed806ca3a141d8f47d210ec9b5bb814b8"
+        },
+        {
+          "step": "mark_ready",
+          "hash": "1b5cf1043126ad0924a35e42bab50c3b18c344e5c4a3e9ee07726dcf168dd2c4"
+        },
+        {
+          "step": "pay_balance",
+          "hash": "14263e012341e57a2a62db19207c7524ae8fa0c91c03f71f1ede3a1d032ee104"
+        },
+        {
+          "step": "dispute",
+          "hash": "0c2bd1abfd5349f9acdc534bf194f1c36788db2a60e06f2019ab4772b4423eae"
+        },
+        {
+          "step": "resolve",
+          "hash": "1faccff141ad489873eedf399e73e9ce5bb7ebee7a47bc1f56fe500bbc910721"
+        }
+      ]
+    },
+    {
+      "outcome": "happy-screenshot",
+      "order": 16,
+      "result": "Completed",
+      "maker": "GBUCU47VTB3E4WFEWK3TQPSEKWOSRO5HL4CF64ASQCDT64H3BYCZRSBG",
+      "makerOnTimeScore": "100.0%",
+      "txs": [
+        {
+          "step": "create_order",
+          "hash": "002a3ed59e79e8c55a133a170b10be947fef25f88a0a8db45cad1500b4a58c1e"
+        },
+        {
+          "step": "fund",
+          "hash": "66ee7cb8e3ac9dcb96fb2fd02a4b39da306d01d67a2437c8c38241b430ef608c"
+        },
+        {
+          "step": "mark_ready",
+          "hash": "0f77ab3b5b5bab99048535847bc730f0f13ab3524b3e951e22cb9d1e0019c301"
+        },
+        {
+          "step": "pay_balance",
+          "hash": "6e9e20f83bc1f46a1c25ee08c5f5f52ef105d67c3bca5a285a707544d433b90c"
+        },
+        {
+          "step": "confirm",
+          "hash": "89779086f106b1833d1b9963fe063c26966cbaaa2dad6d1ca11f2a3d6d7d3d3e"
+        }
+      ]
+    }
+  ]
+}

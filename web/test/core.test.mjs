@@ -2,7 +2,7 @@
 // Run: cd web && npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { toHex, statusIndex, statusName, actionGuide, describeOrder, fmtXlm } from "../public/lib/panjar-core.js";
+import { toHex, statusIndex, statusName, actionGuide, describeOrder, fmtXlm, SCENARIO_PLANS } from "../public/lib/panjar-core.js";
 
 const hexBytes = [0x0a, 0x24, 0x23, 0x6a];
 const HEX = "0x0a24236a";
@@ -75,4 +75,27 @@ test("describeOrder prints hashes as hex and amounts in XLM", () => {
   assert.match(txt, /Spec hash:  0x0a24236a/);
   assert.match(txt, /Total 20 XLM/);
   assert.equal(fmtXlm(35_000_000n), "3.5 XLM");
+});
+
+test("one-click plans cover the four outcomes and end in the matching closed status", () => {
+  const ends = { happy: "Completed", late: "CancelledLate", ghost: "Abandoned", dispute: "Resolved" };
+  assert.deepEqual(Object.keys(SCENARIO_PLANS).sort(), Object.keys(ends).sort());
+  for (const [name, plan] of Object.entries(SCENARIO_PLANS)) {
+    assert.equal(plan.endsIn, ends[name]);
+    assert.equal(plan.steps[0].act, "create_order");
+    assert.equal(plan.steps[1].act, "fund");
+    for (const s of plan.steps) {
+      if (s.wait) assert.ok(["cancel_late", "claim_abandoned"].includes(s.wait));
+      else assert.ok(["maker", "buyer", "arbiter"].includes(s.role), name + " step role");
+    }
+  }
+  // Timed exits must wait for the window before the closing call.
+  const late = SCENARIO_PLANS.late.steps.map((s) => s.act || "wait:" + s.wait);
+  assert.deepEqual(late, ["create_order", "fund", "wait:cancel_late", "cancel_late"]);
+  const ghost = SCENARIO_PLANS.ghost.steps.map((s) => s.act || "wait:" + s.wait);
+  assert.deepEqual(ghost, ["create_order", "fund", "mark_ready", "wait:claim_abandoned", "claim_abandoned"]);
+  // Dispute needs an arbiter named in the order, and the arbiter signs the split.
+  assert.equal(SCENARIO_PLANS.dispute.arbiter, true);
+  assert.equal(SCENARIO_PLANS.dispute.steps.at(-1).role, "arbiter");
+  assert.equal(SCENARIO_PLANS.happy.steps.at(-1).act, "confirm");
 });

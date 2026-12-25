@@ -263,3 +263,59 @@ export function describeOrder(o) {
   ];
   return lines.join("\n");
 }
+
+/**
+ * One-click judge runs. Each plan is the exact sequence of real contract calls for one outcome.
+ * `wait` pauses until the named timed action becomes allowed (deadline / review window passed).
+ * `role` is which throwaway demo account signs the call.
+ */
+export const SCENARIO_PLANS = {
+  happy: {
+    label: "Happy path",
+    prod: 60, review: 45, arbiter: true,
+    steps: [
+      { act: "create_order", role: "maker" },
+      { act: "fund", role: "buyer" },
+      { act: "mark_ready", role: "maker" },
+      { act: "pay_balance", role: "buyer" },
+      { act: "confirm", role: "buyer" },
+    ],
+    endsIn: "Completed",
+  },
+  late: {
+    label: "Late maker",
+    prod: 20, review: 45, arbiter: true,
+    steps: [
+      { act: "create_order", role: "maker" },
+      { act: "fund", role: "buyer" },
+      { wait: "cancel_late" },
+      { act: "cancel_late", role: "buyer" },
+    ],
+    endsIn: "CancelledLate",
+  },
+  ghost: {
+    label: "Ghost buyer",
+    prod: 120, review: 20, arbiter: true,
+    steps: [
+      { act: "create_order", role: "maker" },
+      { act: "fund", role: "buyer" },
+      { act: "mark_ready", role: "maker" },
+      { wait: "claim_abandoned" },
+      { act: "claim_abandoned", role: "maker" },
+    ],
+    endsIn: "Abandoned",
+  },
+  dispute: {
+    label: "Dispute + arbiter",
+    prod: 120, review: 90, arbiter: true,
+    steps: [
+      { act: "create_order", role: "maker" },
+      { act: "fund", role: "buyer" },
+      { act: "mark_ready", role: "maker" },
+      { act: "pay_balance", role: "buyer" },
+      { act: "dispute", role: "buyer" },
+      { act: "resolve", role: "arbiter" },
+    ],
+    endsIn: "Resolved",
+  },
+};

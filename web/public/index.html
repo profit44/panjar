@@ -40,7 +40,7 @@
     <h2>For judges: 3 minutes, no wallet, no install</h2>
     <ol class="steps">
       <li><b>Look first (read-only).</b> The <a href="#ledger">on-chain order ledger</a> below lists every order this contract has stored on Stellar testnet, read straight from the chain. No wallet or account needed.</li>
-      <li><b>Try it.</b> Click <i>Create demo accounts</i>. Your browser makes three throwaway testnet accounts and funds them with friendbot.</li>
+      <li><b>Try it in one click.</b> Press <i>▶ Happy path</i> (or another outcome). Your browser makes three throwaway testnet accounts, funds them with friendbot and signs every step of that outcome. Or click <i>Create demo accounts</i> to step through it yourself.</li>
       <li><b>Pick an outcome.</b> Choose a scenario preset, let the maker create the order, then follow the highlighted <span class="swatch"></span> button. Every step is a real testnet transaction with an explorer link.</li>
       <li><b>Check reputation.</b> After an order closes, look up the maker's on-time score under <a href="#lookup-card">reputation</a>.</li>
     </ol>
@@ -52,6 +52,19 @@
     <p class="muted">This creates three throwaway testnet accounts in your browser (maker, buyer, arbiter),
       funds them with the public friendbot and signs every step with them. Keys never leave this tab.
       Test XLM has no value.</p>
+    <div class="oneclick" id="oneclick">
+      <p><b>One click, no wallet:</b> run a whole outcome against the real testnet contract.
+        Your browser creates three throwaway accounts, signs every step, and then shows the maker's on-time score.
+        Each step links to its transaction on Stellar Expert.</p>
+      <div class="btns">
+        <button type="button" data-run="happy">▶ Happy path (about 1 min)</button>
+        <button type="button" data-run="late" class="alt">▶ Late maker refund</button>
+        <button type="button" data-run="ghost" class="alt">▶ Ghost buyer</button>
+        <button type="button" data-run="dispute" class="alt">▶ Dispute + arbiter</button>
+      </div>
+      <p id="runStatus" class="muted small" role="status"></p>
+    </div>
+    <p class="muted small">Or step through it yourself:</p>
     <button id="btnAccounts">1. Create demo accounts</button>
     <div id="accounts" class="accounts"></div>
 

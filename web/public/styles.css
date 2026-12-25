@@ -42,3 +42,9 @@ button.linkish{background:none;color:var(--acc);padding:0;font-weight:600;text-d
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (max-width:560px){h1{font-size:44px}.lead{font-size:17px}.card{padding:16px}.row{flex-wrap:wrap}.row button{width:100%}}
 .card{min-width:0;max-width:100%}.tablewrap{max-width:100%}main.wrap{overflow-x:clip}#cid2,.facts a{overflow-wrap:anywhere;word-break:break-all}
+
+.oneclick{border:1px solid #5a4520;background:#0d1117;border-radius:10px;padding:12px 14px;margin:12px 0}
+.oneclick p{margin:0 0 10px}
+.oneclick .btns{display:flex;flex-wrap:wrap;gap:8px}
+button.alt{background:#21262d;color:var(--fg);border:1px solid var(--line)}
+#runStatus:not(:empty){margin-top:10px}

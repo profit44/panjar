@@ -1,5 +1,5 @@
 import {
-  makePanjar, CONFIG, STATUS, fmtXlm, actionGuide, describeOrder, statusIndex, statusName,
+  makePanjar, CONFIG, STATUS, fmtXlm, actionGuide, describeOrder, statusIndex, statusName, SCENARIO_PLANS,
 } from "./lib/panjar-core.js";
 
 const S = window.StellarSdk;
@@ -298,3 +298,121 @@ $("#btnOrder").onclick = () => busy(() => showOrder($("#lookupId").value.trim())
 
 refreshCount();
 loadLedger();
+
+// ---------------------------------------------------------------- one-click runs
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function ensureAccounts() {
+  if (acc.maker) return;
+  for (const r of Object.keys(acc)) acc[r] = S.Keypair.random();
+  log("Funding 3 throwaway accounts with friendbot…");
+  await Promise.all(Object.values(acc).map((k) => P.friendbot(k.publicKey())));
+  log("Accounts funded");
+  await renderAccounts();
+  $("#addr").value = acc.maker.publicKey();
+  $("#orderForm").classList.remove("hidden");
+  $("#scenarios").classList.remove("hidden");
+  $("#btnAccounts").textContent = "Create fresh demo accounts";
+}
+
+function applyScenario(name) {
+  const plan = SCENARIO_PLANS[name];
+  const f = $("#orderForm").elements;
+  f.prod.value = plan.prod;
+  f.review.value = plan.review;
+  f.arb.checked = plan.arbiter;
+  const chip = document.querySelector('[data-scn="' + name + '"]');
+  if (chip) {
+    $("#scnNote").textContent = SCENARIOS[name].note;
+    document.querySelectorAll("[data-scn]").forEach((x) => x.classList.toggle("active", x === chip));
+  }
+}
+
+async function createFromForm() {
+  const f = new FormData($("#orderForm"));
+  const bad = validateForm(f);
+  if (bad) throw new Error(bad);
+  const t = P.terms({
+    buyer: acc.buyer.publicKey(),
+    total: stroops(f.get("total")),
+    dp: stroops(f.get("dp")),
+    advanceBps: Math.round(Number(f.get("adv")) * 100),
+    productionSecs: Number(f.get("prod")),
+    reviewSecs: Number(f.get("review")),
+    arbiter: f.get("arb") ? acc.arbiter.publicKey() : null,
+    specHash: await P.sha256(String(f.get("item"))),
+  });
+  const { hash, result } = await P.send(acc.maker, "create_order", { maker: acc.maker.publicKey(), terms: t });
+  orderId = result;
+  log("Order #" + orderId + " created by maker", hash);
+  $("#actions").classList.remove("hidden");
+  $("#lookupId").value = String(orderId);
+  await refresh();
+  await refreshCount();
+}
+
+async function runAction(act) {
+  const btn = document.querySelector('[data-act="' + act + '"]');
+  const id = BigInt(orderId);
+  const kp = acc[btn.dataset.role];
+  const args = { id };
+  if (act === "mark_ready") args.proof_hash = await P.sha256("photo-" + Date.now());
+  if (act === "dispute") { args.by = kp.publicKey(); args.reason_hash = await P.sha256("dispute-" + Date.now()); }
+  if (act === "resolve") args.maker_bps = 7000;
+  // Ledger time can trail the browser clock by a few seconds; retry a timed call if the contract says TooEarly.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const { hash } = await P.send(kp, act, args);
+      log(btn.textContent, hash);
+      break;
+    } catch (e) {
+      if (attempt < 8 && /TooEarly/.test(e.message || "")) { await sleep(3000); continue; }
+      throw e;
+    }
+  }
+  await refresh();
+}
+
+async function waitUntilAllowed(act, label) {
+  const started = Date.now();
+  while (Date.now() - started < 120000) {
+    await refresh();
+    const g = actionGuide(currentOrder, Math.floor(Date.now() / 1000));
+    if (g.allowed[act]) return;
+    $("#runStatus").textContent = label + ": waiting for the on-chain window to pass (" + Math.round((Date.now() - started) / 1000) + "s)…";
+    await sleep(2500);
+  }
+  throw new Error("Timed out waiting for the window before " + act);
+}
+
+async function runScenario(name) {
+  const plan = SCENARIO_PLANS[name];
+  const status = $("#runStatus");
+  status.textContent = plan.label + ": creating throwaway testnet accounts…";
+  await ensureAccounts();
+  applyScenario(name);
+  let n = 0;
+  const calls = plan.steps.filter((s) => !s.wait).length;
+  for (const step of plan.steps) {
+    if (step.wait) {
+      await waitUntilAllowed(step.wait, plan.label);
+      continue;
+    }
+    n++;
+    status.textContent = plan.label + ": step " + n + "/" + calls + " · " + step.act + " (real testnet transaction)…";
+    if (step.act === "create_order") await createFromForm();
+    else await runAction(step.act);
+  }
+  const end = statusName(currentOrder.status);
+  await loadLedger();
+  await showReputation(acc.maker.publicKey());
+  const ok = end === plan.endsIn;
+  status.textContent = plan.label + (ok ? " finished: order #" + orderId + " is " + end + ". " : " ended in " + end + " (expected " + plan.endsIn + "). ") +
+    "The maker's reputation is shown under Look up reputation. Every step above links to Stellar Expert.";
+  log(plan.label + " one-click run finished: order #" + orderId + " → " + end, null, ok);
+}
+
+document.querySelectorAll("[data-run]").forEach((b) => {
+  b.onclick = () => busy(() => runScenario(b.dataset.run));
+});
