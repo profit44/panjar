@@ -1,6 +1,6 @@
 # Panjar — down-payment escrow with portable reputation for made-to-order work
 
-**Live demo (Stellar testnet, no wallet needed):** https://panjar.vercel.app  ·  **Contract:** [`CAA2IMCKXWFDVXPODHG7KYSTUBZEB6FYRFHSTISNZVDYMRL2UG37R2RM`](https://stellar.expert/explorer/testnet/contract/CAA2IMCKXWFDVXPODHG7KYSTUBZEB6FYRFHSTISNZVDYMRL2UG37R2RM)
+**Live demo (Stellar testnet, no wallet needed):** https://panjar.vercel.app  ·  **Demo video (70s):** https://youtu.be/bsfXrniT5oA  ·  **Contract:** [`CAA2IMCKXWFDVXPODHG7KYSTUBZEB6FYRFHSTISNZVDYMRL2UG37R2RM`](https://stellar.expert/explorer/testnet/contract/CAA2IMCKXWFDVXPODHG7KYSTUBZEB6FYRFHSTISNZVDYMRL2UG37R2RM)
 
 Panjar (Indonesian for *down payment*) turns the most common deal in small-scale manufacturing —
 *"pay 50% DP, I'll finish it in two weeks, pay the rest when it's ready"* — into a Soroban contract
@@ -111,7 +111,7 @@ Requirements: Node.js 22.12+ (for the web demo/scripts); for the contract also R
 `wasm32v1-none` target and Stellar CLI 30.x.
 
 ### 1. Use the live demo
-Open https://panjar.vercel.app and follow the [judge walkthrough](#judge-walkthrough-about-3-minutes).
+Open https://panjar.vercel.app and follow the [judge walkthrough](#judge-walkthrough-about-60-seconds-for-the-one-click-path).
 Each step links to its testnet transaction.
 
 ### 2. Run the end-to-end script against the deployed contract (one command)
